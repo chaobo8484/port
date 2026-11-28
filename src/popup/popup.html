@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab Sorter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img class="logo" src="../../icons/icon48.png" width="20" height="20" alt="" />
+        <h1>Tab Sorter</h1>
+      </div>
+      <label class="switch" title="标签页变多时自动整理">
+        <input type="checkbox" id="autoToggle" />
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><strong id="tabCount">–</strong><span>标签页</span></div>
+      <div class="stat"><strong id="groupCount">–</strong><span>分组</span></div>
+      <div class="stat"><strong id="pendingCount">–</strong><span>待整理</span></div>
+    </section>
+
+    <div class="modes" id="modes" role="group" aria-label="整理模式">
+      <button type="button" class="mode" data-mode="quick">简单整理</button>
+      <button type="button" class="mode" data-mode="detail">细致整理</button>
+    </div>
+    <p class="mode-desc" id="modeDesc"></p>
+
+    <div class="actions">
+      <button id="organize" class="btn primary" title="把当前窗口所有标签页按类别重新分组">整理当前窗口</button>
+      <button id="preview" class="btn ghost" title="只看结果，不改动标签页">预览</button>
+    </div>
+
+    <p class="hint" id="hint"></p>
+
+    <section class="result" id="result" hidden></section>
+
+    <footer class="bottom">
+      <button id="settings" class="link">设置</button>
+      <span class="version" id="version"></span>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

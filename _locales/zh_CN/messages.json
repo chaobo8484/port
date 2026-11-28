@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Tab Sorter · 智能标签页分组",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "规则优先、AI 兜底，把杂乱的标签页自动整理进 Chrome 原生标签组。",
+    "description": "Extension description"
+  }
+}

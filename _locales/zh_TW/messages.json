@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Tab Sorter · 智慧分頁分組",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "規則優先、AI 備援，把雜亂的分頁自動整理進 Chrome 原生分頁群組。",
+    "description": "Extension description"
+  }
+}

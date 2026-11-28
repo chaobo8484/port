@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Tab Sorter · Smart tab groups",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Rules first, AI as a fallback: sorts messy tabs into native Chrome tab groups.",
+    "description": "Extension description"
+  }
+}

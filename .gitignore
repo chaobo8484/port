@@ -1,0 +1,11 @@
+# Nothing secret should ever be committed.
+.env
+.env.*
+*.pem
+*.key
+
+node_modules/
+*.log
+*.zip
+.DS_Store
+Thumbs.db

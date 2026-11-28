@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Tab Sorter · スマートタブ整理",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "ルール優先・AI フォールバックで、散らかったタブを Chrome 標準のタブグループに整理します。",
+    "description": "Extension description"
+  }
+}

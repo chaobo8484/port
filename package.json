@@ -1,0 +1,16 @@
+﻿{
+  "name": "tab-sorter-extension",
+  "version": "0.1.21",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Chrome/Edge MV3 extension: rule-first tab grouping with LLM fallback.",
+  "scripts": {
+    "icons": "node tools/make-icons.mjs",
+    "check": "node tools/check.mjs",
+    "check:dom": "node tools/check-dom.mjs",
+    "test": "node tools/test-logic.mjs"
+  }
+}
+
+
