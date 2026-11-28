@@ -63,6 +63,24 @@ body {
   background: linear-gradient(160deg, #3b7bff, #1f4fd8);
 }
 
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: 5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.icon-link:hover {
+  color: var(--text);
+  background: rgba(127, 127, 127, 0.14);
+}
+
 h1 {
   margin: 0;
   font-size: 14px;
