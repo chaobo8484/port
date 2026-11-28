@@ -14,7 +14,7 @@
 
 ```bash
 # 1. fork 到自己的账号，然后
-git clone https://github.com/<你>/tab_sorter.git
+git clone https://github.com/<你>/port.git
 cd tab_sorter
 
 # 2. 开分支（不要直接改 main，main 有保护）
