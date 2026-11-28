@@ -51,7 +51,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 chrome.runtime.onStartup.addListener(() => {
   startupGraceUntil = Date.now() + STARTUP_GRACE_MS;
   dissolveRestoredGroups().catch((error) =>
-    console.warn("[Tab Sorter] startup cleanup failed", error),
+    console.warn("[Port] startup cleanup failed", error),
   );
   // The session may still be restoring; sweep again as it lands. Each sweep is
   // a no-op when there is nothing to dissolve.
@@ -138,7 +138,7 @@ async function dissolveRestoredGroups() {
   // Groups this session created (a manual run right after startup) stay put.
   const released = await dissolveManagedGroups(settings.categories, { skipOurs: true });
   if (released) {
-    console.info(`[Tab Sorter] released ${released} tabs from the previous session's groups`);
+    console.info(`[Port] released ${released} tabs from the previous session's groups`);
   }
 }
 
@@ -149,7 +149,7 @@ function scheduleAutoCheck(windowId) {
   if (existing) clearTimeout(existing);
   const timer = setTimeout(() => {
     timers.delete(windowId);
-    autoCheck(windowId).catch((error) => console.warn("[Tab Sorter] auto check failed", error));
+    autoCheck(windowId).catch((error) => console.warn("[Port] auto check failed", error));
   }, DEBOUNCE_MS);
   timers.set(windowId, timer);
 }
@@ -223,7 +223,7 @@ chrome.windows.onCreated.addListener((win) => {
 
   markNewWindow(win.id, true)
     .then(() => scheduleAutoCheck(win.id))
-    .catch((error) => console.warn("[Tab Sorter] new window tracking failed", error));
+    .catch((error) => console.warn("[Port] new window tracking failed", error));
 });
 
 chrome.windows.onRemoved.addListener((windowId) => {
@@ -275,7 +275,7 @@ async function flushTabBatch() {
   try {
     await classifyTabs({ tabIds, trigger: "new-tab" });
   } catch (error) {
-    console.warn("[Tab Sorter] new tab classification failed", error);
+    console.warn("[Port] new tab classification failed", error);
   }
 }
 
@@ -343,7 +343,7 @@ async function checkRestoredGroup(groupId, attempt) {
   const released = await releaseTabs(tabIds);
   if (released && group.windowId != null) restoredWindows.add(group.windowId);
   if (released) {
-    console.info(`[Tab Sorter] dissolved a group restored from the last session`);
+    console.info(`[Port] dissolved a group restored from the last session`);
   }
 }
 

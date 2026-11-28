@@ -1,6 +1,6 @@
 ﻿/** English. Keys are the Simplified Chinese source strings. */
 export default {
-  "Tab Sorter 设置": "Tab Sorter Settings",
+  "Port 设置": "Port Settings",
 
   "整理模式": "Sorting mode",
   "弹窗顶部也能随时切换。": "You can also switch this from the popup header.",

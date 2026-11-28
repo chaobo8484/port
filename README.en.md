@@ -1,4 +1,4 @@
-# Tab Sorter · Smart tab groups
+# Port · Smart tab groups
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · **English** · [日本語](README.ja.md)
 
@@ -11,7 +11,7 @@ A Chrome / Edge (Manifest V3) extension that sorts messy tabs into **native brow
 
 ## How to use
 
-1. **Install and pin it** — `chrome://extensions` → Developer mode → Load unpacked, then pin Tab Sorter to the toolbar.
+1. **Install and pin it** — `chrome://extensions` → Developer mode → Load unpacked, then pin Port to the toolbar.
 2. **Open the popup** — the counters show tabs / groups / ungrouped for this window.
 3. **Pick a mode** — *Quick sort* runs local rules and finishes instantly; *Careful sort* calls the AI for tabs the rules cannot place. Clicking the other mode re-sorts the window right away.
 4. **Click “Organize this window”** — or “Preview” to see the plan without touching any tab.

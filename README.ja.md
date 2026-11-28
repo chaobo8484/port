@@ -1,4 +1,4 @@
-# Tab Sorter · スマートタブ整理
+# Port · スマートタブ整理
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · **日本語**
 

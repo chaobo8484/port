@@ -1,6 +1,6 @@
 ﻿{
-  "name": "tab-sorter-extension",
-  "version": "0.1.21",
+  "name": "port-extension",
+  "version": "0.1.22",
   "private": true,
   "license": "MIT",
   "type": "module",
