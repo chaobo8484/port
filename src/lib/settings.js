@@ -61,7 +61,7 @@ export const DEFAULT_CATEGORIES = [
   },
   {
     id: "ai",
-    name: t("AI 工具"),
+    name: t("AI"),
     color: "purple",
     hint: t("对话式 AI、大模型平台、提示词、模型托管与推理服务；关于 AI 的文章和文档不算，归「文档」或「阅读社区」"),
     domains: [
@@ -188,7 +188,7 @@ export function resolveMode(settings) {
 }
 
 export const DEFAULT_SETTINGS = {
-  version: 5,
+  version: 6,
   mode: "detail",
   categories: DEFAULT_CATEGORIES,
   auto: {
@@ -231,7 +231,7 @@ export const DEFAULT_SETTINGS = {
 const STORAGE_KEY = "settings";
 
 /** Bumped when the built-in categories grow, so saved settings pick the new rules up. */
-const SETTINGS_VERSION = 5;
+const SETTINGS_VERSION = 6;
 
 /** Sites that moved from 阅读社区 to the new 社交媒体 category in v4. */
 const SOCIAL_MOVE = {
@@ -302,6 +302,13 @@ function upgradeReadSocial(categories) {
   return [...rest, { ...social }, ...(fallback ? [fallback] : [])];
 }
 
+/** v6: the AI category is just "AI" now. */
+function upgradeAiName(categories) {
+  return categories.map((cat) =>
+    cat.id === "ai" && cat.name === "AI 工具" ? { ...cat, name: t("AI") } : cat,
+  );
+}
+
 export function normalizeCategories(list) {
   const source = Array.isArray(list) && list.length ? list : DEFAULT_CATEGORIES;
   const seen = new Set();
@@ -360,6 +367,7 @@ export async function getSettings() {
     merged.version = SETTINGS_VERSION;
     merged.categories = normalizeCategories(upgradeBuiltinRules(merged.categories));
     merged.categories = normalizeCategories(upgradeReadSocial(merged.categories));
+    merged.categories = normalizeCategories(upgradeAiName(merged.categories));
     await chrome.storage.local.set({ [STORAGE_KEY]: merged });
   }
 

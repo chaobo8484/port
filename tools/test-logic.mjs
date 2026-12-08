@@ -309,7 +309,7 @@ check("rules resolved 5 tabs, LLM resolved 1", () => {
 
 check("plan contains the expected groups", () => {
   const names = report.plan.map((entry) => entry.name).sort();
-  assert.deepEqual(names, ["AI 工具", "其他", "工作协作", "开发", "购物"].sort());
+  assert.deepEqual(names, ["AI", "其他", "工作协作", "开发", "购物"].sort());
 });
 
 check("existing 开发 group was reused, not duplicated", () => {
@@ -323,7 +323,7 @@ check("tabs actually moved into groups", () => {
   const github = tabs.find((tab) => tab.id === 1);
   assert.equal(github.groupId, 99);
   const deepseek = tabs.find((tab) => tab.id === 2);
-  assert.equal(groups.find((group) => group.id === deepseek.groupId).title, "AI 工具");
+  assert.equal(groups.find((group) => group.id === deepseek.groupId).title, "AI");
   const example = tabs.find((tab) => tab.id === 5);
   assert.equal(groups.find((group) => group.id === example.groupId).title, "其他");
 });
@@ -583,7 +583,7 @@ await checkAsync("a saved v1 category list picks up the new built-in rules", asy
   assert.ok(docs.domains.includes("mycompany.com/wiki"), "user domains are kept");
   assert.ok(docs.hostPrefixes.includes("doc"), "host prefixes reach saved settings");
   assert.match(docs.hint, /Google Docs/, "the untouched default hint is refreshed");
-  assert.equal(upgraded.version, 5);
+  assert.equal(upgraded.version, 6);
 
   await chromeStub.storage.local.set({ settings: before ?? {} });
 });
@@ -794,8 +794,8 @@ await checkAsync("a new tab is classified and grouped the moment it loads", asyn
 
 await checkAsync("a tab that navigates to another site follows the page", async () => {
   // The tab used to be an AI page and now shows a GitHub repo, but it still
-  // carries the group id of 「AI 工具」.
-  groups.push({ id: 701, windowId: 1, title: "AI 工具", color: "purple", collapsed: false });
+  // carries the group id of 「AI」.
+  groups.push({ id: 701, windowId: 1, title: "AI", color: "purple", collapsed: false });
   tabs.push({ id: 46, windowId: 1, index: 24, title: "openai/gpt-4", url: "https://github.com/openai/gpt-4", pinned: false, groupId: 701 });
 
   const moved = await classifyOneTab({ tabId: 46, windowId: 1 });
@@ -1273,7 +1273,7 @@ await checkAsync("a tab the model dumped into 其他 gets a stricter second opin
     const body = JSON.parse(options.body);
     bodies.push(body);
     const ids = [...body.messages[1].content.matchAll(/id=(\d+)/g)].map((match) => match[1]);
-    const category = bodies.length === 1 ? "其他" : "AI 工具";
+    const category = bodies.length === 1 ? "其他" : "AI";
     return okBody(JSON.stringify({ results: ids.map((id) => ({ id, category })) }));
   };
 
@@ -1377,6 +1377,18 @@ await checkAsync("a restart dissolves category groups but keeps hand-made ones",
   assert.equal(released, 1);
   assert.equal(tabs.find((tab) => tab.id === 60).groupId, -1, "the category group is dissolved");
   assert.equal(tabs.find((tab) => tab.id === 61).groupId, 501, "a custom group is left alone");
+});
+
+await checkAsync("groups titled with an old category name are still dissolved", async () => {
+  for (const tab of tabs) tab.groupId = -1;
+  groups.length = 0;
+  groups.push({ id: 810, windowId: 1, title: "AI 工具", color: "purple", collapsed: false });
+  tabs.push({ id: 91, windowId: 1, index: 70, title: "x", url: "https://x.com/", pinned: false, groupId: 810 });
+
+  const released = await dissolveManagedGroups(categories, { extraTitles: ["AI 工具"] });
+
+  assert.equal(released, 1);
+  assert.equal(tabs.find((tab) => tab.id === 91).groupId, -1);
 });
 
 console.log("\nlearning");

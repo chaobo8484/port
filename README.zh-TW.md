@@ -4,7 +4,7 @@
 
 一個 Chrome / Edge（Manifest V3）擴充功能，把雜亂的分頁自動整理進瀏覽器原生的分頁群組。
 
-![整理後的分頁列：AI 工具、社群媒體、開發 三個彩色群組，下方是彈出視窗的分類清單](docs/tab-groups.png)
+![整理後的分頁列：AI、社群媒體、開發 三個彩色群組，下方是彈出視窗的分類清單](docs/tab-groups.png)
 
 > [!NOTE]
 > @Google 我認為你們早就應該實作這個了，或許是你們忘了，或者是我沒找到，所以我自己做了。
@@ -143,7 +143,7 @@ AI 判斷過的站點會變成永久規則：主機，或主機 + 第一段路�
 | --- | --- | --- |
 | 開發 | 藍 | GitHub、Stack Overflow、npm、MDN |
 | 文件 | 青 | Google Docs、飛書、readthedocs、Notion |
-| AI 工具 | 紫 | ChatGPT、Claude、DeepSeek、Hugging Face |
+| AI | 紫 | ChatGPT、Claude、DeepSeek、Hugging Face |
 | 工作協作 | 黃 | 飛書、Slack、Gmail、Jira |
 | 瀏覽 | 綠 | 知乎、V2EX、Reddit、Hacker News、Google/Bing 搜尋 |
 | 社群媒體 | 紅 | X、微博、小紅書、豆瓣、Instagram |
@@ -246,7 +246,7 @@ tools/                     圖示產生、邏輯測試、語法檢查
 
 ```bash
 npm run check      # 語法檢查
-npm test           # 82 項邏輯測試（不需要瀏覽器）
+npm test           # 83 項邏輯測試（不需要瀏覽器）
 npm run check:dom  # HTML 與 JS 的 id 一致性
 npm run icons      # 重新產生圖示
 ```
@@ -266,7 +266,7 @@ npm run icons      # 重新產生圖示
 **智譜 429**
 免費方案限流。已自動退避重試 3 次，仍失敗等一分鐘再按；已建立的群組不會被打亂。
 
-**文件被分到「AI 工具」**
+**文件被分到「AI」**
 Google Docs / 飛書 / 語雀 / Notion / Confluence 已在「文件」的網域清單，網域權重高於標題關鍵字。其他平台補一行網域或路徑即可。
 
 **全部跑到「其他」**

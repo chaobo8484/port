@@ -172,8 +172,14 @@ export async function releaseTabs(tabIds) {
  * session should not come back pre-sorted. Groups with other titles (the user's
  * own) are untouched.
  */
-export async function dissolveManagedGroups(categories, { windowId = null, skipOurs = false } = {}) {
-  const managed = new Set((categories ?? []).map((cat) => cat.name).filter(Boolean));
+export async function dissolveManagedGroups(
+  categories,
+  { windowId = null, skipOurs = false, extraTitles = [] } = {},
+) {
+  const managed = new Set([
+    ...(categories ?? []).map((cat) => cat.name).filter(Boolean),
+    ...extraTitles,
+  ]);
   if (!managed.size) return 0;
 
   const groups = await chrome.tabGroups.query(windowId == null ? {} : { windowId });

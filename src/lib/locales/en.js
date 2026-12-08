@@ -196,7 +196,7 @@ export default {
   "文档": "Docs",
   "产品文档、说明书、规范、RFC、知识库、wiki、教程与指南；Google Docs、飞书文档、语雀、Notion、Confluence 上的页面一律归这里":
     "Product docs, manuals, specs, RFCs, knowledge bases, wikis, tutorials; anything on Google Docs, Feishu docs, Yuque, Notion or Confluence",
-  "AI 工具": "AI tools",
+  "AI": "AI",
   "对话式 AI、大模型平台、提示词、模型托管与推理服务；关于 AI 的文章和文档不算，归「文档」或「阅读社区」":
     "Chat assistants, model platforms, prompts, hosting and inference; articles and docs about AI belong to Docs or Browsing",
   "工作协作": "Work",

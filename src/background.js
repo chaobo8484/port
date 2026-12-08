@@ -17,6 +17,10 @@ const CLASSIFY_BURST_LIMIT = 4;
 const STARTUP_GRACE_MS = 8000;
 const AUTO_STATE_KEY = "autoState";
 const NEW_WINDOWS_KEY = "newWindows";
+/** Set when the last normal window closes, consumed by the next window that opens. */
+const PENDING_RESET_KEY = "pendingGroupReset";
+/** Titles from older versions of this extension; still dissolved after a rename. */
+const LEGACY_GROUP_TITLES = ["阅读社区", "AI 工具"];
 
 const timers = new Map();
 /** Windows currently being organized; a slow run must not block other windows. */
@@ -50,6 +54,7 @@ chrome.runtime.onInstalled.addListener((details) => {
  */
 chrome.runtime.onStartup.addListener(() => {
   startupGraceUntil = Date.now() + STARTUP_GRACE_MS;
+  chrome.storage.local.remove(PENDING_RESET_KEY).catch(() => {});
   dissolveRestoredGroups().catch((error) =>
     console.warn("[Port] startup cleanup failed", error),
   );
@@ -132,13 +137,29 @@ async function getStatus(windowId) {
 
 /* ------------------------------ auto mode ------------------------------ */
 
-async function dissolveRestoredGroups() {
+async function dissolveRestoredGroups({ windowId = null, skipOurs = true } = {}) {
   const settings = await getSettings();
-  if (settings.behavior.dissolveOnStartup === false) return;
+  if (settings.behavior.dissolveOnStartup === false) return 0;
   // Groups this session created (a manual run right after startup) stay put.
-  const released = await dissolveManagedGroups(settings.categories, { skipOurs: true });
+  const released = await dissolveManagedGroups(settings.categories, {
+    windowId,
+    skipOurs,
+    extraTitles: LEGACY_GROUP_TITLES,
+  });
   if (released) {
     console.info(`[Port] released ${released} tabs from the previous session's groups`);
+  }
+  return released;
+}
+
+async function consumePendingReset() {
+  try {
+    const stored = await chrome.storage.local.get(PENDING_RESET_KEY);
+    if (!stored[PENDING_RESET_KEY]) return false;
+    await chrome.storage.local.remove(PENDING_RESET_KEY);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -215,22 +236,39 @@ async function autoCheck(windowId) {
 
 chrome.tabs.onCreated.addListener((tab) => scheduleAutoCheck(tab.windowId));
 chrome.tabs.onAttached.addListener((_tabId, info) => scheduleAutoCheck(info.newWindowId));
-chrome.windows.onCreated.addListener((win) => {
+chrome.windows.onCreated.addListener(async (win) => {
   if (win?.type && win.type !== "normal") return;
   if (win?.id == null) return;
   // Restored windows are not "new windows"; do not immediately re-group them.
   if (inStartupGrace()) return;
+
+  // The browser was "closed" but kept running in the background: the previous
+  // window comes back with its groups. Treat it as a fresh session.
+  if (await consumePendingReset()) {
+    await dissolveRestoredGroups({ windowId: win.id, skipOurs: false }).catch(() => {});
+    restoredWindows.add(win.id);
+    return;
+  }
 
   markNewWindow(win.id, true)
     .then(() => scheduleAutoCheck(win.id))
     .catch((error) => console.warn("[Port] new window tracking failed", error));
 });
 
-chrome.windows.onRemoved.addListener((windowId) => {
+chrome.windows.onRemoved.addListener(async (windowId) => {
   const timer = timers.get(windowId);
   if (timer) clearTimeout(timer);
   timers.delete(windowId);
   markNewWindow(windowId, false).catch(() => {});
+
+  try {
+    const remaining = await chrome.windows.getAll({ windowTypes: ["normal"] });
+    const others = remaining.filter((item) => item.id !== windowId);
+    // Last window gone: the next one that appears is a new session.
+    if (!others.length) await chrome.storage.local.set({ [PENDING_RESET_KEY]: true });
+  } catch {
+    /* ignore */
+  }
 });
 
 /* ------------------------- new tab classification ------------------------ */
@@ -325,7 +363,10 @@ async function checkRestoredGroup(groupId, attempt) {
     return;
   }
 
-  const managed = new Set(settings.categories.map((cat) => cat.name).filter(Boolean));
+  const managed = new Set([
+    ...settings.categories.map((cat) => cat.name).filter(Boolean),
+    ...LEGACY_GROUP_TITLES,
+  ]);
   if (!managed.has(group?.title || "")) {
     // A restored group can receive its title a moment after being created.
     if (attempt < 3) scheduleGroupCheck(groupId, attempt + 1);

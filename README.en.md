@@ -248,7 +248,7 @@ tools/                     icons, logic tests, syntax checks
 
 ```bash
 npm run check      # syntax
-npm test           # 82 logic checks, no browser needed
+npm test           # 83 logic checks, no browser needed
 npm run check:dom  # HTML/JS id consistency
 npm run icons      # regenerate icons
 ```

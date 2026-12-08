@@ -229,8 +229,8 @@ function buildMessages(tabs, categories, fallback, thresholds, { strict = false 
   const system = [
     "你是一个浏览器标签页分类助手。用户会给你一批标签页，每行一个，你要把每一个归入给定类别中的一个。",
     "判断顺序很重要：",
-    "1. 先看「站点」和「路径」判断页面是什么平台、什么形态。文档平台（Google Docs、飞书文档、语雀、Notion、Confluence、readthedocs、wiki）上的页面归「文档」；`doc.`、`docs.`、`wiki.`、`help.`、`support.` 开头的子域名本身就是文档站，不管主域名属于哪个品牌（doc.claude.com 是「文档」，不是「AI 工具」）；代码托管、issue、PR、API 参考归「开发」；对话式 AI 或模型平台归「AI 工具」；电商商品页归「购物」。",
-    "2. 再看标题判断主题。标题里出现某个产品名，不代表属于那个类别：标题是「Claude 使用文档」「GPT-4 技术报告」的页面是「文档」，不是「AI 工具」；「GitHub Actions 教程」是「文档」，不是「开发」。",
+    "1. 先看「站点」和「路径」判断页面是什么平台、什么形态。文档平台（Google Docs、飞书文档、语雀、Notion、Confluence、readthedocs、wiki）上的页面归「文档」；`doc.`、`docs.`、`wiki.`、`help.`、`support.` 开头的子域名本身就是文档站，不管主域名属于哪个品牌（doc.claude.com 是「文档」，不是「AI」）；代码托管、issue、PR、API 参考归「开发」；对话式 AI 或模型平台归「AI」；电商商品页归「购物」。",
+    "2. 再看标题判断主题。标题里出现某个产品名，不代表属于那个类别：标题是「Claude 使用文档」「GPT-4 技术报告」的页面是「文档」，不是「AI」；「GitHub Actions 教程」是「文档」，不是「开发」。",
     "3. 站点名字本身也是线索：把域名按词拆开读（workbuddy.ai → work + buddy，一个工作助手；notion.so → notion 笔记），顶级域名也说明用途（.ai 多为 AI 产品，.dev / .io 多为开发者工具）。结合标题和路径推断这个站点是干什么的。",
     "4. 「规则参考」是本地关键词的猜测，可能有错，只用来交叉验证，不要盲从。",
     `5. 「${fallback.name}」是最后手段：只有域名词根、标题、路径全都看不出任何用途时（例如随机字符串域名、空白页）才用它。只要能推断出一个最接近的方向，就必须选那个类别，不要图省事塞进「${fallback.name}」。`,

@@ -246,7 +246,7 @@ tools/                     アイコン生成・ロジックテスト・構文�
 
 ```bash
 npm run check      # 構文チェック
-npm test           # 82 件のロジックテスト（ブラウザ不要）
+npm test           # 83 件のロジックテスト（ブラウザ不要）
 npm run check:dom  # HTML と JS の id 整合性
 npm run icons      # アイコン再生成
 ```
