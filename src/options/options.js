@@ -589,7 +589,7 @@ function hydrate(settings) {
   $("skipPinned").checked = settings.behavior.skipPinned;
   $("onlyUngrouped").checked = settings.behavior.onlyUngrouped;
   $("collapseGroups").checked = settings.behavior.collapseGroups;
-  $("dissolveOnStartup").checked = settings.behavior.dissolveOnStartup !== false;
+  $("keepGroups").checked = settings.behavior.dissolveOnStartup === false;
   $("refreshOnManual").checked = settings.behavior.refreshOnManual === true;
   $("learnDomains").checked = settings.behavior.learnDomains !== false;
   const mode = settings.mode === "quick" ? "quick" : "detail";
@@ -642,7 +642,7 @@ function collectPatch() {
       skipPinned: $("skipPinned").checked,
       onlyUngrouped: $("onlyUngrouped").checked,
       collapseGroups: $("collapseGroups").checked,
-      dissolveOnStartup: $("dissolveOnStartup").checked,
+      dissolveOnStartup: !$("keepGroups").checked,
       refreshOnManual: $("refreshOnManual").checked,
       learnDomains: $("learnDomains").checked,
     },

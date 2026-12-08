@@ -273,4 +273,8 @@ export default {
   "{n} 个标签页 · {k} 个分组 · {s}s": "{n} tabs · {k} groups · {s}s",
   "连接成功 · {m}": "Connected · {m}",
   "等 {n} 个站点": "and {n} more sites",
+  "解除分组": "Ungroup",
+  "已解除 {n} 个标签页的分组": "Released {n} tabs from their groups",
+  "当前没有分组": "No groups right now",
+  "保留历史分组（关闭 Chrome 后不解除）": "Keep groups across restarts (do not dissolve on close)",
 };

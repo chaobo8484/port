@@ -67,6 +67,7 @@ async function refresh() {
   $("groupCount").textContent = status.groupCount;
   $("pendingCount").textContent = status.pendingCount;
   $("autoToggle").checked = status.autoEnabled;
+  $("dissolve").disabled = status.groupCount === 0;
 
   const deviceProblem = status.llmDevice ? await deviceProblemText() : null;
 
@@ -310,6 +311,23 @@ $("modes").addEventListener("click", async (event) => {
 
 $("organize").addEventListener("click", () => run(false));
 $("preview").addEventListener("click", () => run(true));
+$("dissolve").addEventListener("click", async () => {
+    const button = $("dissolve");
+    button.disabled = true;
+    try {
+      const result = await chrome.runtime.sendMessage({ type: "DISSOLVE" });
+      if (!result?.ok) throw new Error(result?.error || "dissolve failed");
+      await refresh();
+      $("hint").textContent = result.released
+        ? t("已解除 {n} 个标签页的分组", { n: result.released })
+        : t("当前没有分组");
+    } catch (error) {
+      $("hint").textContent = String(error?.message || error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
 $("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 $("autoToggle").addEventListener("change", async (event) => {

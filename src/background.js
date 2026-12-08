@@ -80,6 +80,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       .catch((error) => sendResponse({ ok: false, error: String(error?.message || error) }));
     return true;
   }
+  if (message?.type === "DISSOLVE") {
+    dissolveRestoredGroups({ skipOurs: false, force: true })
+      .then((released) => sendResponse({ ok: true, released }))
+      .catch((error) => sendResponse({ ok: false, error: String(error?.message || error) }));
+    return true;
+  }
   return undefined;
 });
 
@@ -137,9 +143,9 @@ async function getStatus(windowId) {
 
 /* ------------------------------ auto mode ------------------------------ */
 
-async function dissolveRestoredGroups({ windowId = null, skipOurs = true } = {}) {
+async function dissolveRestoredGroups({ windowId = null, skipOurs = true, force = false } = {}) {
   const settings = await getSettings();
-  if (settings.behavior.dissolveOnStartup === false) return 0;
+  if (!force && settings.behavior.dissolveOnStartup === false) return 0;
   // Groups this session created (a manual run right after startup) stay put.
   const released = await dissolveManagedGroups(settings.categories, {
     windowId,

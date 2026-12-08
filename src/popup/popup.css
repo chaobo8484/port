@@ -376,6 +376,12 @@ h1 {
   padding-top: 8px;
 }
 
+.bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .link {
   font: inherit;
   font-size: 11.5px;
