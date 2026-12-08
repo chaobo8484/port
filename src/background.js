@@ -14,7 +14,11 @@ const TAB_BATCH_MAX = 8;
 const CLASSIFY_BURST_WINDOW_MS = 1500;
 const CLASSIFY_BURST_LIMIT = 4;
 /** Restored windows must settle before anything is allowed to regroup them. */
-const STARTUP_GRACE_MS = 8000;
+const STARTUP_GRACE_MS = 15000;
+/** After a dissolve, a restored window is left alone for this long. */
+const RESTORED_QUIET_MS = 60000;
+/** Chrome restores tabs over several seconds; sweep for a while. */
+const SWEEP_DELAYS = [0, 1500, 4000, 8000, 15000, 25000];
 const AUTO_STATE_KEY = "autoState";
 const NEW_WINDOWS_KEY = "newWindows";
 /** Set when the last normal window closes, consumed by the next window that opens. */
@@ -32,9 +36,20 @@ let tabFlushTimer = null;
 let tabFlushStartedAt = 0;
 let recentClassifyAt = [];
 let startupGraceUntil = 0;
+let startupRestoreUntil = 0;
 
-/** Windows whose restored groups were just dissolved: leave them alone once. */
-const restoredWindows = new Set();
+/** Windows whose restored groups were just dissolved: leave them alone. */
+const restoredUntil = new Map();
+
+function markRestored(windowId) {
+  if (windowId == null) return;
+  restoredUntil.set(windowId, Date.now() + RESTORED_QUIET_MS);
+}
+
+function isRestoredQuiet(windowId) {
+  const until = restoredUntil.get(windowId) ?? 0;
+  return Date.now() < until;
+}
 const groupChecks = new Map();
 
 function inStartupGrace() {
@@ -54,17 +69,9 @@ chrome.runtime.onInstalled.addListener((details) => {
  */
 chrome.runtime.onStartup.addListener(() => {
   startupGraceUntil = Date.now() + STARTUP_GRACE_MS;
+  startupRestoreUntil = Date.now() + STARTUP_GRACE_MS + 15000;
   chrome.storage.local.remove(PENDING_RESET_KEY).catch(() => {});
-  dissolveRestoredGroups().catch((error) =>
-    console.warn("[Port] startup cleanup failed", error),
-  );
-  // The session may still be restoring; sweep again as it lands. Each sweep is
-  // a no-op when there is nothing to dissolve.
-  for (const delay of [3000, 8000, 15000]) {
-    setTimeout(() => {
-      dissolveRestoredGroups().catch(() => {});
-    }, delay);
-  }
+  scheduleDissolveSweeps({ skipOurs: true });
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -143,6 +150,14 @@ async function getStatus(windowId) {
 
 /* ------------------------------ auto mode ------------------------------ */
 
+function scheduleDissolveSweeps({ skipOurs = true, windowId = null } = {}) {
+  for (const delay of SWEEP_DELAYS) {
+    setTimeout(() => {
+      dissolveRestoredGroups({ windowId, skipOurs }).catch(() => {});
+    }, delay);
+  }
+}
+
 async function dissolveRestoredGroups({ windowId = null, skipOurs = true, force = false } = {}) {
   const settings = await getSettings();
   if (!force && settings.behavior.dissolveOnStartup === false) return 0;
@@ -154,6 +169,12 @@ async function dissolveRestoredGroups({ windowId = null, skipOurs = true, force 
   });
   if (released) {
     console.info(`[Port] released ${released} tabs from the previous session's groups`);
+    if (windowId != null) {
+      markRestored(windowId);
+    } else {
+      const windows = await chrome.windows.getAll({ windowTypes: ["normal"] }).catch(() => []);
+      for (const win of windows) markRestored(win.id);
+    }
   }
   return released;
 }
@@ -196,9 +217,9 @@ async function isNewWindow(windowId) {
 
 async function autoCheck(windowId) {
   if (windowId == null || busyWindows.has(windowId)) return;
-  // The window just came back with groups from the last session; those were
-  // dissolved, and re-grouping it right away would look like persistence.
-  if (restoredWindows.delete(windowId)) return;
+  // A restored window is left alone for a while: dissolving its groups and
+  // re-grouping them two seconds later looks exactly like "the groups came back".
+  if (isRestoredQuiet(windowId)) return;
 
   const settings = await getSettings();
   if (!settings.auto.enabled) return;
@@ -247,12 +268,17 @@ chrome.windows.onCreated.addListener(async (win) => {
   if (win?.id == null) return;
   // Restored windows are not "new windows"; do not immediately re-group them.
   if (inStartupGrace()) return;
+  if (Date.now() < startupRestoreUntil) {
+    markRestored(win.id);
+    return;
+  }
 
   // The browser was "closed" but kept running in the background: the previous
   // window comes back with its groups. Treat it as a fresh session.
   if (await consumePendingReset()) {
-    await dissolveRestoredGroups({ windowId: win.id, skipOurs: false }).catch(() => {});
-    restoredWindows.add(win.id);
+    markRestored(win.id);
+    // The window is still empty at this instant; keep sweeping as it fills.
+    scheduleDissolveSweeps({ skipOurs: false, windowId: win.id });
     return;
   }
 
@@ -388,7 +414,7 @@ async function checkRestoredGroup(groupId, attempt) {
   }
 
   const released = await releaseTabs(tabIds);
-  if (released && group.windowId != null) restoredWindows.add(group.windowId);
+  if (released && group.windowId != null) markRestored(group.windowId);
   if (released) {
     console.info(`[Port] dissolved a group restored from the last session`);
   }
